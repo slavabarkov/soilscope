@@ -1,0 +1,13 @@
+[project]
+name = "soilscope"
+version = "0.1.0"
+description = "Framework to evaluate soil spectroscopy modeling strategies"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "cubist>=1.2.0",
+    "limesoda>=0.1.5",
+    "optuna>=4.6.0",
+    "rich>=14.2.0",
+    "tabpfn>=6.0.6",
+]
