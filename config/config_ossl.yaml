@@ -1,0 +1,767 @@
+random_state: 42
+results_dir: results/ossl
+cache_dir: .cache/ossl_v1_2
+
+# Streaming join uses chunks to limit RAM usage
+chunk_size: 100_000
+
+# In the OSSL paper, SNV is used before PCA
+preprocess: snv # snv | null
+
+# Scaling
+standardize_X: true
+standardize_y: false
+
+optimization:
+  n_trials: 100
+  sampler: TPE
+  sampler_params:
+    n_startup_trials: 20
+    multivariate: true
+  cv:
+    inner_split: holdout # nestedcv | holdout
+    outer_folds: 5
+    holdout_fraction: 0.2 # used only if inner_split is holdout
+    inner_folds: null # used only if inner_split is nestedcv
+
+experiments:
+  - name: lr_raw
+    model: linear_regression
+    reduce_dim: null
+    hyperparameter_grid: {}
+
+  - name: lr_pca
+    model: linear_regression
+    reduce_dim: pca
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 200
+
+  - name: plsr
+    model: plsr
+    reduce_dim: null
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 200
+
+  - name: tabpfn_raw
+    model: tabpfn
+    reduce_dim: null
+    fixed_parameters:
+      n_estimators: 1
+      device: cuda
+      random_state: 42
+      ignore_pretraining_limits: True
+    final_fit_overrides: # used when fitting the final model on the outer-train fold
+      n_estimators: 16
+    hyperparameter_grid: {}
+
+  - name: tabpfn_pca
+    model: tabpfn
+    reduce_dim: pca
+    fixed_parameters:
+      n_estimators: 1
+      device: cuda
+      random_state: 42
+      ignore_pretraining_limits: True
+    final_fit_overrides:
+      n_estimators: 16
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 200
+
+  - name: tabpfn_pls
+    model: tabpfn
+    reduce_dim: pls
+    fixed_parameters:
+      n_estimators: 1
+      device: cuda
+      random_state: 42
+      ignore_pretraining_limits: True
+    final_fit_overrides:
+      n_estimators: 16
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 200
+
+  - name: rf_raw
+    model: rf
+    reduce_dim: null
+    # do not standardize for trees
+    standardize_X: false
+    fixed_parameters:
+      n_estimators: 1000
+      bootstrap: true
+      n_jobs: -1
+    hyperparameter_grid:
+      max_depth:
+        type: int
+        low: 3
+        high: 30
+      min_samples_split:
+        type: int
+        low: 2
+        high: 128
+      min_samples_leaf:
+        type: int
+        low: 1
+        high: 64
+      max_features:
+        type: float
+        low: 0.6
+        high: 1.0
+      max_samples:
+        type: float
+        low: 0.6
+        high: 1.0
+
+  - name: rf_pca
+    model: rf
+    reduce_dim: pca
+    # do not standardize for trees
+    standardize_X: false
+    fixed_parameters:
+      n_estimators: 1000
+      bootstrap: true
+      n_jobs: -1
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 200
+      max_depth:
+        type: int
+        low: 3
+        high: 30
+      min_samples_split:
+        type: int
+        low: 2
+        high: 128
+      min_samples_leaf:
+        type: int
+        low: 1
+        high: 64
+      max_features:
+        type: float
+        low: 0.6
+        high: 1.0
+      max_samples:
+        type: float
+        low: 0.6
+        high: 1.0
+
+  - name: rf_pls
+    model: rf
+    reduce_dim: pls
+    # do not standardize for trees
+    standardize_X: false
+    fixed_parameters:
+      n_estimators: 1000
+      bootstrap: true
+      n_jobs: -1
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 200
+      max_depth:
+        type: int
+        low: 3
+        high: 30
+      min_samples_split:
+        type: int
+        low: 2
+        high: 128
+      min_samples_leaf:
+        type: int
+        low: 1
+        high: 64
+      max_features:
+        type: float
+        low: 0.6
+        high: 1.0
+      max_samples:
+        type: float
+        low: 0.6
+        high: 1.0
+
+  - name: cubist_raw
+    model: cubist
+    reduce_dim: null
+    hyperparameter_grid: {}
+
+  - name: cubist_pca
+    model: cubist
+    reduce_dim: pca
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 200
+      n_committees: # OSSL paper: [1, 5, 10, 15, 20]
+        type: int
+        low: 1
+        high: 20
+      neighbors:
+        type: int
+        low: 1
+        high: 7
+
+  - name: cubist_pls
+    model: cubist
+    reduce_dim: pls
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 200
+      n_committees:
+        type: int
+        low: 1
+        high: 20
+      neighbors:
+        type: int
+        low: 1
+        high: 7
+
+  - name: cnn1d_raw
+    model: cnn1d
+    reduce_dim: null
+    standardize_y: true
+    fixed_parameters:
+      batch_size: 300
+      max_epochs: 500
+      patience: 60
+      scheduler_patience: 50
+      val_fraction: 0.1
+      device: cuda # 'auto' -> cuda if available else cpu
+      num_workers: 4
+    hyperparameter_grid:
+      start_filters:
+        type: categorical
+        choices: [16, 24, 32, 48]
+      lr:
+        type: float
+        low: 0.0001
+        high: 0.005
+        log: true
+      weight_decay:
+        type: float
+        low: 0.000001
+        high: 0.01
+        log: true
+      dropout:
+        type: float
+        low: 0.0
+        high: 0.3
+
+  - name: cnn1d_ensemble
+    model: cnn1d
+    reduce_dim: null
+    standardize_y: true
+    fixed_parameters:
+      batch_size: 300
+      max_epochs: 500
+      patience: 60
+      scheduler_patience: 50
+      val_fraction: 0.1
+      device: cuda # 'auto' -> cuda if available else cpu
+      num_workers: 4
+    hyperparameter_grid:
+      start_filters:
+        type: categorical
+        choices: [16, 24, 32, 48]
+      lr:
+        type: float
+        low: 0.0001
+        high: 0.005
+        log: true
+      weight_decay:
+        type: float
+        low: 0.000001
+        high: 0.01
+        log: true
+      dropout:
+        type: float
+        low: 0.0
+        high: 0.3
+    final_fit_overrides: # used when fitting the final model on the outer-train fold
+      ensemble_size: 16
+
+datasets:
+  # MIR Targets
+
+  - dataset_id: mir_ossl_acidity_usda_a795_cmolc_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: acidity_usda.a795_cmolc.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_al_dith_usda_a65_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: al.dith_usda.a65_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_al_ext_usda_a69_cmolc_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: al.ext_usda.a69_cmolc.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_al_ox_usda_a59_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: al.ox_usda.a59_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_awc_33_1500kPa_usda_c80_w_frac
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: awc.33.1500kPa_usda.c80_w.frac
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_bd_usda_a4_g_cm3
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: bd_usda.a4_g.cm3
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_c_tot_usda_a622_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: c.tot_usda.a622_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_ca_ext_usda_a722_cmolc_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: ca.ext_usda.a722_cmolc.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_caco3_usda_a54_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: caco3_usda.a54_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_cec_usda_a723_cmolc_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: cec_usda.a723_cmolc.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_cf_usda_c236_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: cf_usda.c236_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_clay_tot_usda_a334_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: clay.tot_usda.a334_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_ec_usda_a364_ds_m
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: ec_usda.a364_ds.m
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_fe_dith_usda_a66_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: fe.dith_usda.a66_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_fe_ox_usda_a60_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: fe.ox_usda.a60_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_k_ext_usda_a725_cmolc_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: k.ext_usda.a725_cmolc.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_mg_ext_usda_a724_cmolc_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: mg.ext_usda.a724_cmolc.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_mn_ext_usda_a70_mg_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: mn.ext_usda.a70_mg.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_n_tot_usda_a623_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: n.tot_usda.a623_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_na_ext_usda_a726_cmolc_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: na.ext_usda.a726_cmolc.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_oc_usda_c729_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: oc_usda.c729_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_p_ext_usda_a1070_mg_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: p.ext_usda.a1070_mg.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_p_ext_usda_a274_mg_kg
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: p.ext_usda.a274_mg.kg
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_ph_cacl2_usda_a481_index
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: ph.cacl2_usda.a481_index
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_ph_h2o_usda_a268_index
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: ph.h2o_usda.a268_index
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_s_tot_usda_a624_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: s.tot_usda.a624_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_sand_tot_usda_c60_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: sand.tot_usda.c60_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_silt_tot_usda_c62_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: silt.tot_usda.c62_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_wr_1500kPa_usda_a417_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: wr.1500kPa_usda.a417_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  - dataset_id: mir_ossl_wr_33kPa_usda_a415_w_pct
+    spectra_type: mir
+    source: ossl
+    subset: ossl
+    target: wr.33kPa_usda.a415_w.pct
+    target_transform: null
+    spectral_window:
+      min: 600
+      max: 4000
+
+  # Vis-NIR Targets
+
+  # The Vis-NIR spectral range in OSSL falls between 350 and 2500 nm.
+  # However, some of the sources of the OSSL Vis-NIR spectra start from 400 nm (e.g. LUCAS).
+  # Therefore, we define spectral windows accordingly, with most targets using 400-2500 nm.
+  # Exceptions are targets bd_usda.a4_g.cm3, c.tot_usda.a622_w.pct, s.tot_usda.a624_w.pct that use 350-2500 nm.
+
+  - dataset_id: visnir_ossl_bd_usda_a4_g_cm3
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: bd_usda.a4_g.cm3
+    target_transform: null
+    spectral_window:
+      min: 350
+      max: 2500
+
+  - dataset_id: visnir_ossl_c_tot_usda_a622_w_pct
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: c.tot_usda.a622_w.pct
+    target_transform: null
+    spectral_window:
+      min: 350
+      max: 2500
+
+  - dataset_id: visnir_ossl_caco3_usda_a54_w_pct
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: caco3_usda.a54_w.pct
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_cec_usda_a723_cmolc_kg
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: cec_usda.a723_cmolc.kg
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_cf_usda_c236_w_pct
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: cf_usda.c236_w.pct
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_clay_tot_usda_a334_w_pct
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: clay.tot_usda.a334_w.pct
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_ec_usda_a364_ds_m
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: ec_usda.a364_ds.m
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_k_ext_usda_a725_cmolc_kg
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: k.ext_usda.a725_cmolc.kg
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_n_tot_usda_a623_w_pct
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: n.tot_usda.a623_w.pct
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_oc_usda_c729_w_pct
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: oc_usda.c729_w.pct
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_p_ext_usda_a274_mg_kg
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: p.ext_usda.a274_mg.kg
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_ph_cacl2_usda_a481_index
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: ph.cacl2_usda.a481_index
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_ph_h2o_usda_a268_index
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: ph.h2o_usda.a268_index
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_s_tot_usda_a624_w_pct
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: s.tot_usda.a624_w.pct
+    target_transform: null
+    spectral_window:
+      min: 350
+      max: 2500
+
+  - dataset_id: visnir_ossl_sand_tot_usda_c60_w_pct
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: sand.tot_usda.c60_w.pct
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500
+
+  - dataset_id: visnir_ossl_silt_tot_usda_c62_w_pct
+    spectra_type: visnir
+    source: ossl
+    subset: ossl
+    target: silt.tot_usda.c62_w.pct
+    target_transform: null
+    spectral_window:
+      min: 400
+      max: 2500

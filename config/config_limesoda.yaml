@@ -1,0 +1,433 @@
+random_state: 42
+results_dir: results/limesoda
+
+preprocess: snv
+standardize_X: true
+standardize_y: false
+
+# Feature columns to drop from datasets to only leave spectroscopy features
+drop_feature_keys:
+  - ERa
+  - G_Total_Counts
+  - G_K
+  - G_U
+  - G_Th
+  - G_Cs
+  - pH_ISE
+  - NDVI
+  - GNDVI
+  - Altitude
+  - Slope
+
+optimization:
+  n_trials: 100
+  sampler: TPE
+  sampler_params:
+    n_startup_trials: 20
+    multivariate: true
+  cv:
+    outer_folds: 5
+    inner_folds: 5
+
+experiments:
+  - name: lr_raw
+    model: linear_regression
+    reduce_dim: null
+    hyperparameter_grid: {}
+
+  - name: lr_pca
+    model: linear_regression
+    reduce_dim: pca
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 64
+
+  - name: plsr
+    model: plsr
+    reduce_dim: null
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 64
+
+  - name: tabpfn_raw
+    model: tabpfn
+    reduce_dim: null
+    fixed_parameters:
+      n_estimators: 8
+      device: cuda
+      random_state: 42
+      ignore_pretraining_limits: True
+    final_fit_overrides:
+      n_estimators: 16
+    hyperparameter_grid: {}
+
+  - name: tabpfn_pca
+    model: tabpfn
+    reduce_dim: pca
+    fixed_parameters:
+      n_estimators: 8
+      device: cuda
+      random_state: 42
+      ignore_pretraining_limits: True
+    final_fit_overrides:
+      n_estimators: 16
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 64
+
+  - name: tabpfn_pls
+    model: tabpfn
+    reduce_dim: pls
+    fixed_parameters:
+      n_estimators: 8
+      device: cuda
+      random_state: 42
+      ignore_pretraining_limits: True
+    final_fit_overrides:
+      n_estimators: 16
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 64
+
+  - name: rf_raw
+    model: rf
+    reduce_dim: null
+    # do not standardize for trees
+    standardize_X: false
+    fixed_parameters:
+      n_estimators: 1000
+      bootstrap: true
+      n_jobs: -1
+    hyperparameter_grid:
+      max_depth:
+        type: int
+        low: 3
+        high: 30
+      min_samples_split:
+        type: int
+        low: 2
+        high: 10
+      min_samples_leaf:
+        type: int
+        low: 1
+        high: 10
+      max_features:
+        type: float
+        low: 0.6
+        high: 1.0
+
+  - name: rf_pca
+    model: rf
+    reduce_dim: pca
+    # do not standardize for trees
+    standardize_X: false
+    fixed_parameters:
+      n_estimators: 1000
+      bootstrap: true
+      n_jobs: -1
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 64
+      max_depth:
+        type: int
+        low: 3
+        high: 30
+      min_samples_split:
+        type: int
+        low: 2
+        high: 10
+      min_samples_leaf:
+        type: int
+        low: 1
+        high: 10
+      max_features:
+        type: float
+        low: 0.6
+        high: 1.0
+
+  - name: rf_pls
+    model: rf
+    reduce_dim: pls
+    # do not standardize for trees
+    standardize_X: false
+    fixed_parameters:
+      n_estimators: 1000
+      bootstrap: true
+      n_jobs: -1
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 64
+      max_depth:
+        type: int
+        low: 3
+        high: 30
+      min_samples_split:
+        type: int
+        low: 2
+        high: 10
+      min_samples_leaf:
+        type: int
+        low: 1
+        high: 10
+      max_features:
+        type: float
+        low: 0.6
+        high: 1.0
+
+  - name: cubist_raw
+    model: cubist
+    reduce_dim: null
+    hyperparameter_grid:
+      n_committees:
+        type: int
+        low: 1
+        high: 20
+      neighbors:
+        type: int
+        low: 1
+        high: 7
+
+  - name: cubist_pca
+    model: cubist
+    reduce_dim: pca
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 64
+      n_committees:
+        type: int
+        low: 1
+        high: 20
+      neighbors:
+        type: int
+        low: 1
+        high: 7
+
+  - name: cubist_pls
+    model: cubist
+    reduce_dim: pls
+    hyperparameter_grid:
+      n_components:
+        type: int
+        low: 2
+        high: 64
+      n_committees:
+        type: int
+        low: 1
+        high: 20
+      neighbors:
+        type: int
+        low: 1
+        high: 7
+
+  - name: cnn1d_raw
+    model: cnn1d
+    reduce_dim: null
+    standardize_y: true
+    fixed_parameters:
+      max_epochs: 500
+      patience: 60
+      scheduler_patience: 50
+      val_fraction: 0.1
+      device: auto # 'auto' -> cuda if available else cpu
+      num_workers: 0
+    hyperparameter_grid:
+      start_filters:
+        type: categorical
+        choices: [8, 16, 24, 32]
+      dropout:
+        type: float
+        low: 0.0
+        high: 0.3
+      lr:
+        type: float
+        low: 0.0001
+        high: 0.005
+        log: true
+      weight_decay:
+        type: float
+        low: 0.000001
+        high: 0.01
+        log: true
+      batch_size:
+        type: categorical
+        choices: [4, 8, 16, 32]
+
+  - name: cnn1d_ensemble
+    model: cnn1d
+    reduce_dim: null
+    standardize_y: true
+    fixed_parameters:
+      max_epochs: 500
+      patience: 60
+      scheduler_patience: 50
+      val_fraction: 0.1
+      device: auto # 'auto' -> cuda if available else cpu
+      num_workers: 0
+    hyperparameter_grid:
+      start_filters:
+        type: categorical
+        choices: [8, 16, 24, 32]
+      dropout:
+        type: float
+        low: 0.0
+        high: 0.3
+      lr:
+        type: float
+        low: 0.0001
+        high: 0.005
+        log: true
+      weight_decay:
+        type: float
+        low: 0.000001
+        high: 0.01
+        log: true
+      batch_size:
+        type: categorical
+        choices: [4, 8, 16, 32]
+    final_fit_overrides: # used when fitting the final model on the outer-train fold
+      ensemble_size: 16
+
+datasets:
+  - dataset_id: CV.98 # vis-NIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: CV.98
+    source: limesoda
+    target: pH_target
+  - dataset_id: CV.98
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: H.138 # MIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: H.138
+    source: limesoda
+    target: pH_target
+  - dataset_id: H.138
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: MG.44 # vis-NIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: MG.44
+    source: limesoda
+    target: pH_target
+  - dataset_id: MG.44
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: NRW.115 # MIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: NRW.115
+    source: limesoda
+    target: pH_target
+  - dataset_id: NRW.115
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: NRW.42 # MIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: NRW.42
+    source: limesoda
+    target: pH_target
+  - dataset_id: NRW.42
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: NRW.62 # MIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: NRW.62
+    source: limesoda
+    target: pH_target
+  - dataset_id: NRW.62
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: O.32 # MIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: O.32
+    source: limesoda
+    target: pH_target
+  - dataset_id: O.32
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: SC.93 # vis-NIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: SC.93
+    source: limesoda
+    target: pH_target
+  - dataset_id: SC.93
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: SSP.460 # vis-NIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: SSP.460
+    source: limesoda
+    target: pH_target
+  - dataset_id: SSP.460
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: SSP.58 # vis-NIR
+    source: limesoda
+    target: SOC_target
+  - dataset_id: SSP.58
+    source: limesoda
+    target: pH_target
+  - dataset_id: SSP.58
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: SL.125 # (!) ERa, vis-NIR - Excluding other sensors besides vis-NIR
+    source: limesoda
+    target: SOM_target
+  - dataset_id: SL.125
+    source: limesoda
+    target: pH_target
+  - dataset_id: SL.125
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: SP.231 # vis-NIR
+    source: limesoda
+    target: SOM_target
+  - dataset_id: SP.231
+    source: limesoda
+    target: pH_target
+  - dataset_id: SP.231
+    source: limesoda
+    target: Clay_target
+
+  - dataset_id: UL.120 # (!) ERa, vis-NIR - Excluding other sensors besides vis-NIR
+    source: limesoda
+    target: SOM_target
+  - dataset_id: UL.120
+    source: limesoda
+    target: pH_target
+  - dataset_id: UL.120
+    source: limesoda
+    target: Clay_target
