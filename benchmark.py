@@ -99,7 +99,7 @@ def build_estimator(
     if model_name == "linear_regression":
         model = LinearRegression()
     elif model_name == "plsr":
-        model_kwargs = dict(exp.get("fixed_parameters", {}))
+        model_kwargs = dict(exp.fixed_parameters or {})
         model_kwargs["scale"] = False
         model_kwargs = _update_kwargs(PLSRegression, model_kwargs)
         # PLSR includes dimensionality reduction, so we also cap n_components
@@ -108,21 +108,21 @@ def build_estimator(
         )
         model = PLSRegression(**model_kwargs)
     elif model_name == "tabpfn":
-        model_kwargs = dict(exp.get("fixed_parameters", {}))
+        model_kwargs = dict(exp.fixed_parameters or {})
         model_kwargs = _update_kwargs(TabPFNRegressor, model_kwargs)
         model = TabPFNRegressor(**model_kwargs)
     elif model_name == "rf":
-        model_kwargs = dict(exp.get("fixed_parameters", {}))
+        model_kwargs = dict(exp.fixed_parameters or {})
         model_kwargs = _update_kwargs(RandomForestRegressor, model_kwargs)
         if "random_state" not in model_kwargs:
             model_kwargs["random_state"] = random_state
         model = RandomForestRegressor(**model_kwargs)
     elif model_name == "cubist":
-        model_kwargs = dict(exp.get("fixed_parameters", {}))
+        model_kwargs = dict(exp.fixed_parameters or {})
         model_kwargs = _update_kwargs(Cubist, model_kwargs)
         model = Cubist(**model_kwargs)
     elif model_name == "cnn1d":
-        model_kwargs = dict(exp.get("fixed_parameters", {}))
+        model_kwargs = dict(exp.fixed_parameters or {})
         model_kwargs = _update_kwargs(CNN1DRegressor, model_kwargs)
         if "random_state" not in model_kwargs:
             model_kwargs["random_state"] = random_state
