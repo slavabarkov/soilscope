@@ -70,13 +70,18 @@ def build_estimator(
         steps.append(("x_scaler", StandardScaler()))
 
     # Dimensionality reduction
+    # Helper to cap n_components when it is higher than sample size or feature size
+    _cap_n_components = lambda n: int(max(1, min(n, n_features, n_train - 1)))
+
     if exp.reduce_dim == "pca":
         n_components = int(params.get("n_components", 150))
+        n_components = _cap_n_components(n_components)
         steps.append(
             ("reduce", PCA(n_components=n_components, random_state=random_state))
         )
     elif exp.reduce_dim == "pls":
         n_components = int(params.get("n_components", 150))
+        n_components = _cap_n_components(n_components)
         steps.append(("reduce", PLSTransformer(n_components=n_components, scale=False)))
     elif exp.reduce_dim is not None:
         raise ValueError(f"Unknown dimensionality reduction: {exp.reduce_dim}")
@@ -95,6 +100,10 @@ def build_estimator(
         model_kwargs = dict(exp.get("fixed_parameters", {}))
         model_kwargs["scale"] = False
         model_kwargs = _update_kwargs(PLSRegression, model_kwargs)
+        # PLSR includes dimensionality reduction, so we also cap n_components
+        model_kwargs["n_components"] = _cap_n_components(
+            int(model_kwargs.get("n_components", 150))
+        )
         model = PLSRegression(**model_kwargs)
     elif model_name == "tabpfn":
         model_kwargs = dict(exp.get("fixed_parameters", {}))
