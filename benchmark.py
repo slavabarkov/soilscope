@@ -25,12 +25,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from tabpfn import TabPFNRegressor
 
-from src.data.limesoda import load_limesoda_data
-from src.data.ossl import load_ossl_Xy
-from src.model.cnn1d_sklearn import CNN1DRegressor
-from src.transform.log1p import Log1pTransformer
-from src.transform.pls import PLSTransformer
-from src.transform.snv import SNVTransformer
+from src.data import load_limesoda_data, load_ossl_data
+from src.model import CNN1DRegressor
+from src.transform import Log1pTransformer, PLSTransformer, SNVTransformer
 
 
 @dataclass
@@ -488,7 +485,7 @@ def main() -> None:
             spectra_type = str(ds["spectra_type"]).lower()
             subset = str(ds.get("subset", "ossl")).lower()
             dataset_id = str(ds.get("dataset_id", f"{spectra_type}_{subset}"))
-            X, y, meta = load_ossl_Xy(
+            X, y, meta = load_ossl_data(
                 spectra_type=spectra_type,
                 target=target,
                 subset=subset,

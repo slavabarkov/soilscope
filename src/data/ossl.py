@@ -121,7 +121,7 @@ def get_spectral_columns(df: pd.DataFrame, spectral_type: str) -> List[str]:
     return sorted(cols, key=key)
 
 
-def load_ossl_Xy(
+def load_ossl_data(
     spectra_type: str,
     target: str,
     subset: str = "ossl",
