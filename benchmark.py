@@ -86,6 +86,8 @@ def build_estimator(
     elif exp.reduce_dim is not None:
         raise ValueError(f"Unknown dimensionality reduction: {exp.reduce_dim}")
 
+    # Helper to pass only accepted kwargs to the estimator constructor and ignore the others,
+    # e.g., do not pass dimensionality reduction kwargs that are also defined in the hyperparameter grid
     def _update_kwargs(est_cls, kwargs):
         for k, v in params.items():
             k2 = k.replace("model__", "", 1) if k.startswith("model__") else k
@@ -310,6 +312,8 @@ def nested_cv_optuna(
             def objective(trial: optuna.Trial) -> float:
                 params = {}
                 for pname, space in (exp.hyperparameter_grid or {}).items():
+                    # We want to cap n_components for dimensionality reduction
+                    # since we only want Optuna to suggest valid values
                     hard_high = max_components if pname in ("n_components") else None
                     params[pname] = _suggest_from_space(
                         trial, pname, space, hard_high=hard_high
