@@ -86,10 +86,12 @@ def build_estimator(
     # Helper to pass only accepted kwargs to the estimator constructor and ignore the others,
     # e.g., do not pass dimensionality reduction kwargs that are also defined in the hyperparameter grid
     def _update_kwargs(est_cls, kwargs):
+        kwargs_updated = dict(kwargs)
         for k, v in params.items():
             k2 = k.replace("model__", "", 1) if k.startswith("model__") else k
             if k2 in set(est_cls().get_params().keys()):
-                kwargs[k2] = v
+                kwargs_updated[k2] = v
+        return kwargs_updated
 
     model = None
     model_name = exp.model.lower()
