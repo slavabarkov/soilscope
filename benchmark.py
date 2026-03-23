@@ -219,8 +219,15 @@ def nested_cv_optuna(
     oof_dir: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
 
-    # Merge global config with the experiment config (if exists)
-    opt_cfg = {**opt_cfg, **exp.optimization.values()} if exp.optimization else opt_cfg
+    # Helper to merge global config with the experiment config, including some nested dicts
+    def _merge_opt_cfg(global_opt, exp_opt):
+        merged = global_opt | exp_opt
+        for key in ("sampler_params", "cv"):
+            if key in global_opt and key in exp_opt:
+                merged[key] = global_opt[key] | exp_opt[key]
+        return merged
+
+    opt_cfg = _merge_opt_cfg(opt_cfg, exp.optimization) if exp.optimization else opt_cfg
 
     cv_cfg = opt_cfg.get("cv", {})
     outer_folds = int(cv_cfg["outer_folds"])
