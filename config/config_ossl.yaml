@@ -196,7 +196,16 @@ experiments:
   - name: cubist_raw
     model: cubist
     reduce_dim: null
-    hyperparameter_grid: {}
+    optimization:
+      sampler: bruteforce
+      n_trials: 20
+    hyperparameter_grid:
+      n_committees:
+        type: categorical
+        choices: [1, 5, 10, 15, 20]
+      neighbors:
+        type: categorical
+        choices: [1, 3, 5, 7]
 
   - name: cubist_pca
     model: cubist
