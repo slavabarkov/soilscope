@@ -1,6 +1,14 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/36f66372-d4c7-4d95-b26a-d3c3d42139b2" alt="Soil spectroscopy modeling" style="height: 7.5vh; width: auto;"/>
+  <img src="https://github.com/user-attachments/assets/36f66372-d4c7-4d95-b26a-d3c3d42139b2" alt="Soil spectroscopy modeling"/>
 </p>
+
+## Setup
+
+This project uses [uv](https://docs.astral.sh/uv/) for Python package management.
+
+```bash
+uv sync
+```
 
 ## Usage
 
