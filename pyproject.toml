@@ -9,5 +9,5 @@ dependencies = [
     "limesoda>=0.1.5",
     "optuna>=4.6.0",
     "rich>=14.2.0",
-    "tabpfn==6.0.6",
+    "tabpfn==8.5.0",
 ]

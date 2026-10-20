@@ -24,11 +24,18 @@ from sklearn.model_selection import KFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from tabpfn import TabPFNRegressor
+from tabpfn.constants import ModelVersion
 
 from src.data import load_limesoda_data, load_ossl_data
 from src.model import CNN1DRegressor
 from src.transform import Log1pTransformer, PLSTransformer, SNVTransformer
 
+TABPFN_MODEL_VERSIONS: Dict[str, ModelVersion] = {
+    "tabpfn": ModelVersion.V3,
+    "tabpfn_v2_5": ModelVersion.V2_5,
+    "tabpfn_v2_6": ModelVersion.V2_6,
+    "tabpfn_v3": ModelVersion.V3,
+}
 
 @dataclass
 class Experiment:
@@ -106,10 +113,12 @@ def build_estimator(
         n_components = _cap_n_components(n_components)
         model_kwargs["n_components"] = n_components
         model = PLSRegression(**model_kwargs)
-    elif model_name == "tabpfn":
+    elif model_name in TABPFN_MODEL_VERSIONS:
         model_kwargs = dict(exp.fixed_parameters or {})
         model_kwargs = _update_kwargs(TabPFNRegressor, model_kwargs)
-        model = TabPFNRegressor(**model_kwargs)
+        model = TabPFNRegressor.create_default_for_version(
+            TABPFN_MODEL_VERSIONS[model_name], **model_kwargs
+        )
     elif model_name == "rf":
         model_kwargs = dict(exp.fixed_parameters or {})
         model_kwargs = _update_kwargs(RandomForestRegressor, model_kwargs)
