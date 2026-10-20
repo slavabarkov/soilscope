@@ -313,7 +313,7 @@ datasets:
     source: ossl
     subset: ossl
     target: acidity_usda.a795_cmolc.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -323,7 +323,7 @@ datasets:
     source: ossl
     subset: ossl
     target: al.dith_usda.a65_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -333,7 +333,7 @@ datasets:
     source: ossl
     subset: ossl
     target: al.ext_usda.a69_cmolc.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -343,7 +343,7 @@ datasets:
     source: ossl
     subset: ossl
     target: al.ox_usda.a59_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -353,7 +353,7 @@ datasets:
     source: ossl
     subset: ossl
     target: awc.33.1500kPa_usda.c80_w.frac
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -363,7 +363,7 @@ datasets:
     source: ossl
     subset: ossl
     target: bd_usda.a4_g.cm3
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -373,7 +373,7 @@ datasets:
     source: ossl
     subset: ossl
     target: c.tot_usda.a622_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -383,7 +383,7 @@ datasets:
     source: ossl
     subset: ossl
     target: ca.ext_usda.a722_cmolc.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -393,7 +393,7 @@ datasets:
     source: ossl
     subset: ossl
     target: caco3_usda.a54_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -403,7 +403,7 @@ datasets:
     source: ossl
     subset: ossl
     target: cec_usda.a723_cmolc.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -413,7 +413,7 @@ datasets:
     source: ossl
     subset: ossl
     target: cf_usda.c236_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -433,7 +433,7 @@ datasets:
     source: ossl
     subset: ossl
     target: ec_usda.a364_ds.m
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -443,7 +443,7 @@ datasets:
     source: ossl
     subset: ossl
     target: fe.dith_usda.a66_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -453,7 +453,7 @@ datasets:
     source: ossl
     subset: ossl
     target: fe.ox_usda.a60_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -463,7 +463,7 @@ datasets:
     source: ossl
     subset: ossl
     target: k.ext_usda.a725_cmolc.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -473,7 +473,7 @@ datasets:
     source: ossl
     subset: ossl
     target: mg.ext_usda.a724_cmolc.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -483,7 +483,7 @@ datasets:
     source: ossl
     subset: ossl
     target: mn.ext_usda.a70_mg.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -493,7 +493,7 @@ datasets:
     source: ossl
     subset: ossl
     target: n.tot_usda.a623_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -503,7 +503,7 @@ datasets:
     source: ossl
     subset: ossl
     target: na.ext_usda.a726_cmolc.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -513,7 +513,7 @@ datasets:
     source: ossl
     subset: ossl
     target: oc_usda.c729_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -523,7 +523,7 @@ datasets:
     source: ossl
     subset: ossl
     target: p.ext_usda.a1070_mg.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -533,7 +533,7 @@ datasets:
     source: ossl
     subset: ossl
     target: p.ext_usda.a274_mg.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -563,7 +563,7 @@ datasets:
     source: ossl
     subset: ossl
     target: s.tot_usda.a624_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -593,7 +593,7 @@ datasets:
     source: ossl
     subset: ossl
     target: wr.1500kPa_usda.a417_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -603,7 +603,7 @@ datasets:
     source: ossl
     subset: ossl
     target: wr.33kPa_usda.a415_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 600
       max: 4000
@@ -620,7 +620,7 @@ datasets:
     source: ossl
     subset: ossl
     target: bd_usda.a4_g.cm3
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 350
       max: 2500
@@ -630,7 +630,7 @@ datasets:
     source: ossl
     subset: ossl
     target: c.tot_usda.a622_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 350
       max: 2500
@@ -640,7 +640,7 @@ datasets:
     source: ossl
     subset: ossl
     target: caco3_usda.a54_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 400
       max: 2500
@@ -650,7 +650,7 @@ datasets:
     source: ossl
     subset: ossl
     target: cec_usda.a723_cmolc.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 400
       max: 2500
@@ -660,7 +660,7 @@ datasets:
     source: ossl
     subset: ossl
     target: cf_usda.c236_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 400
       max: 2500
@@ -680,7 +680,7 @@ datasets:
     source: ossl
     subset: ossl
     target: ec_usda.a364_ds.m
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 400
       max: 2500
@@ -690,7 +690,7 @@ datasets:
     source: ossl
     subset: ossl
     target: k.ext_usda.a725_cmolc.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 400
       max: 2500
@@ -700,7 +700,7 @@ datasets:
     source: ossl
     subset: ossl
     target: n.tot_usda.a623_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 400
       max: 2500
@@ -710,7 +710,7 @@ datasets:
     source: ossl
     subset: ossl
     target: oc_usda.c729_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 400
       max: 2500
@@ -720,7 +720,7 @@ datasets:
     source: ossl
     subset: ossl
     target: p.ext_usda.a274_mg.kg
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 400
       max: 2500
@@ -750,7 +750,7 @@ datasets:
     source: ossl
     subset: ossl
     target: s.tot_usda.a624_w.pct
-    target_transform: null
+    target_transform: log1p
     spectral_window:
       min: 350
       max: 2500

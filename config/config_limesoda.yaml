@@ -305,129 +305,168 @@ datasets:
   - dataset_id: CV.98 # vis-NIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: CV.98
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: CV.98
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: H.138 # MIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: H.138
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: H.138
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: MG.44 # vis-NIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: MG.44
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: MG.44
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: NRW.115 # MIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: NRW.115
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: NRW.115
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: NRW.42 # MIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: NRW.42
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: NRW.42
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: NRW.62 # MIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: NRW.62
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: NRW.62
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: O.32 # MIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: O.32
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: O.32
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: SC.93 # vis-NIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: SC.93
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: SC.93
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: SSP.460 # vis-NIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: SSP.460
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: SSP.460
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: SSP.58 # vis-NIR
     source: limesoda
     target: SOC_target
+    target_transform: log1p
   - dataset_id: SSP.58
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: SSP.58
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: SL.125 # (!) ERa, vis-NIR - Excluding other sensors besides vis-NIR
     source: limesoda
     target: SOM_target
+    target_transform: log1p
   - dataset_id: SL.125
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: SL.125
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: SP.231 # vis-NIR
     source: limesoda
     target: SOM_target
+    target_transform: log1p
   - dataset_id: SP.231
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: SP.231
     source: limesoda
     target: Clay_target
+    target_transform: null
 
   - dataset_id: UL.120 # (!) ERa, vis-NIR - Excluding other sensors besides vis-NIR
     source: limesoda
     target: SOM_target
+    target_transform: log1p
   - dataset_id: UL.120
     source: limesoda
     target: pH_target
+    target_transform: null
   - dataset_id: UL.120
     source: limesoda
     target: Clay_target
+    target_transform: null
